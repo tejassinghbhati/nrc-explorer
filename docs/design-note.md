@@ -60,12 +60,13 @@ controller settle, and landed within 5% both times (5.7/3.1 MiB and 5.6/2.9 MiB)
 This is the result I did not expect, and it changes the shape of the answer.
 
 At 500 nodes, the node drill-down built the way today's API allows costs
-**2.9 MiB** to render **one node**. Almost none of that is the node. Listing
-the 20 rules is 3.0 MB on its own, roughly 150 KB per rule, because each rule
-carries `status.nodeEvaluations` with an entry for every node it matches.
+**2.86 MiB** to render **one node**. Almost none of that is the node. Listing
+the 20 rules is 2.86 MiB on its own, about 146 KiB per rule, because each rule
+carries `status.nodeEvaluations` with an entry for every node it matches. The
+node being viewed is 5.6 KiB of it.
 
-So the cluster view's 5.6 MiB decomposes as about 3.0 MB of rule status and
-2.9 MB of nodes. The per-node status fields that #344 removes are already the
+So the cluster view's 5.62 MiB decomposes as about 2.86 MiB of rule status and
+2.76 MiB of nodes. The per-node status fields that #344 removes are already the
 majority of what any plugin would download, and they are downloaded even when the
 user is looking at a single node.
 
@@ -174,8 +175,8 @@ This is what [#384][pr384] was about; it is currently closed unmerged.
 
 At 500 nodes and 20 rules with the controller's default debug logging, the node
 workqueue stalled: depth pinned at 498, one active worker, zero errors, zero
-retries, and the container log frozen at 9.81 MB, just under the 10 MiB rotation
-threshold. Restarting with `--zap-log-level=error` drained the queue normally.
+retries, and the container log frozen at 9.36 MiB, just under the 10 MiB
+rotation threshold. Restarting with `--zap-log-level=error` drained the queue normally.
 
 I am reporting the observation, not a root cause; this may well be specific to
 how this kind cluster rotates container logs. But anyone trying to reproduce
